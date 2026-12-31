@@ -294,6 +294,29 @@ b.kA{background:#43B649}b.kB{background:#E63946}b.kX{background:#3A8DDE}b.kY{bac
 .cr-cash{font:800 12px var(--body);margin-top:2px}
 .bp.nc{opacity:.5}.bp .nct{display:block;font:800 10px var(--body);color:var(--gold)}
 #pickTabs{margin-bottom:12px}
+/* selección de equipación */
+#kits .wrap{max-width:860px}
+.kit-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+@media (max-width:640px){.kit-grid{grid-template-columns:1fr}}
+.kit-card{background:linear-gradient(180deg,rgba(27,47,115,.94),rgba(13,24,70,.95));border-radius:18px;padding:16px;text-align:center;border:3px solid rgba(244,247,255,.18);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.kit-card h3{font:24px/1.1 var(--disp);font-weight:400;margin:0 0 10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.kit-card .kit-role{font:800 12px var(--body);opacity:.75;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+.kit-prev{display:block;margin:0 auto 10px;width:150px;height:165px;border-radius:14px;background:radial-gradient(circle at 50% 62%,rgba(71,168,88,.45),rgba(8,18,58,.65) 75%);border:2px solid rgba(244,247,255,.14)}
+.kit-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.kit-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:rgba(8,18,58,.65);border:2px solid rgba(244,247,255,.18);font:800 12px var(--body);transition:transform .1s,border-color .15s}
+.kit-btn svg{width:40px;height:38px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.kit-btn[aria-pressed=true]{border-color:var(--gold);background:rgba(255,197,49,.18);transform:translateY(-2px);box-shadow:0 0 0 2px rgba(255,197,49,.35)}
+.kit-warn{background:rgba(230,57,70,.22);border:2px solid var(--red);border-radius:12px;padding:9px 14px;font-weight:800;font-size:14px;text-align:center;margin-bottom:12px;color:#FFD6D9}
+.kit-actions{display:flex;gap:12px;flex-wrap:wrap}.kit-actions .bigbtn{flex:1;min-width:200px;text-align:center}
+/* barra de comentaristas TV */
+#comm{position:absolute;top:calc(52px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-10px);display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,rgba(8,16,46,.92),rgba(19,35,91,.86));border:1px solid rgba(244,247,255,.2);border-left:4px solid var(--gold);padding:7px 14px 7px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.45);max-width:min(560px,86vw);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;backdrop-filter:blur(4px)}
+#comm.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#comm.alt{border-left-color:var(--cyan)}
+#comm b{flex:none;font:13px/1 var(--disp);letter-spacing:.5px;color:var(--navy);background:var(--gold);padding:3px 7px;border-radius:6px;white-space:nowrap}
+#comm.alt b{background:var(--cyan)}
+#comm span{font:800 13px/1.25 var(--body);color:var(--chalk)}
+body.touch #comm{top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:min(380px,76vw);padding:5px 10px}
+.paudio{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 12px}
 @media (max-width:520px){.top h2{font-size:22px}.cash{font-size:15px;padding:6px 10px}.nextm{font-size:15px}.nextm .tm span{font-size:34px}.bars div{grid-template-columns:96px 1fr 66px}}
 </style>
 </head>
@@ -307,6 +330,7 @@ b.kA{background:#43B649}b.kB{background:#E63946}b.kX{background:#3A8DDE}b.kY{bac
  <div id="banner"></div>
  <div id="cardMsg"></div>
  <div id="ticker"><i></i><span></span></div>
+ <div id="comm"><b>🎙️ MANOLO</b><span></span></div>
  <div id="hint" hidden></div>
  <div class="fcp" id="fcp0" hidden><div class="fcp-top"><span class="fcp-name"></span><span class="fcp-meta"></span></div><div class="fcp-bars"><div class="fcp-bar stam"><u></u></div><div class="fcp-bar pwr" hidden><u></u></div></div></div>
  <div class="fcp" id="fcp1" hidden><div class="fcp-top"><span class="fcp-name"></span><span class="fcp-meta"></span></div><div class="fcp-bars"><div class="fcp-bar stam"><u></u></div><div class="fcp-bar pwr" hidden><u></u></div></div></div>
@@ -339,6 +363,8 @@ b.kA{background:#43B649}b.kB{background:#E63946}b.kX{background:#3A8DDE}b.kY{bac
     <label>Rival</label><div class="seg"><button data-diff="facil">Fácil</button><button data-diff="normal">Normal</button><button data-diff="dificil">Difícil</button></div>
     <label>Partido</label><div class="seg"><button data-mins="4">4 min</button><button data-mins="6">6 min</button><button data-mins="10">10 min</button></div>
     <label>Cámara FC</label><div class="seg"><button data-cam="tele">Tele</button><button data-cam="coop">Co-Op</button><button data-cam="dyn">Dinámica</button><button data-cam="bcast">TV</button></div>
+    <button class="chip" id="musicBtn">🎵 Música sí</button>
+    <button class="chip" id="commBtn">🎙️ Comentaristas sí</button>
     <button class="chip" id="soundBtn">🔊 Sonido sí</button>
     <button class="chip" id="helpBtn">🎮 Cómo se juega</button>
    </div>
@@ -361,6 +387,18 @@ b.kA{background:#43B649}b.kB{background:#E63946}b.kX{background:#3A8DDE}b.kY{bac
   <div id="brTabs"></div>
   <div id="brList"></div>
   <button class="bigbtn gold" id="brPlay">Jugar</button>
+ </div>
+</section>
+
+<section id="kits" class="screen" hidden>
+ <div class="wrap">
+  <div class="top"><button class="back" id="kitsBack" aria-label="Volver">←</button><h2>Elige la equipación</h2></div>
+  <div class="kit-grid" id="kitGrid"></div>
+  <div class="kit-warn" id="kitWarn" hidden>⚠️ Las dos equipaciones son muy parecidas. Elige otra para distinguir bien a los jugadores.</div>
+  <div class="kit-actions">
+   <button class="bigbtn" id="kitsTac">📋 Alineación y táctica<small>Cambiar once, formación y presión</small></button>
+   <button class="bigbtn gold" id="kitsGo">⚽ ¡Al campo!<small>Empezar el partido con estas equipaciones</small></button>
+  </div>
  </div>
 </section>
 
@@ -445,6 +483,7 @@ b.kA{background:#43B649}b.kB{background:#E63946}b.kX{background:#3A8DDE}b.kY{bac
   <button class="bigbtn gold" id="resumeBtn">▶ Seguir jugando</button>
   <button class="bigbtn" id="tacBtn">🔁 Cambios y táctica<small>Alineación, formación, mentalidad y presión</small></button>
   <div class="pcam"><label>🎥 Cámara estilo FC (tecla C)</label><div class="seg"><button data-cam="tele">Tele</button><button data-cam="coop">Co-Op</button><button data-cam="dyn">Dinámica</button><button data-cam="bcast">TV</button></div></div>
+  <div class="paudio"><button class="chip" id="pMusicBtn">🎵 Música sí</button><button class="chip" id="pCommBtn">🎙️ Comentaristas sí</button></div>
   <button class="bigbtn" id="quitBtn">Salir del partido</button>
   <div id="pauseHelp"></div>
  </div>
@@ -878,7 +917,7 @@ shoot(p,power,aimY,skill){
  b.shot=true;b.gkDone=false;b.target=null;
  this.touch(p);this.markOffside(p);
  if(this.state==='setpiece'){this.state='play';this.sp=null}
- this.ev({type:'kick',hard:true});
+ this.ev({type:'kick',hard:true,name:p.name});
 }
 cpuShoot(t,p){
  const gk=this.teams[1-t.i].players[0];let s=gk.y>GY?-1:1;if(Math.random()<0.3)s=-s;
@@ -2071,7 +2110,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 
 // ---------- sonido ----------
 const SFX={c:null,on:true,amb:null,
- init(){if(!this.c){try{this.c=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(this.c&&this.c.state==='suspended')this.c.resume()},
+ init(){if(!this.c){try{this.c=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(this.c&&this.c.state==='suspended')this.c.resume();if(typeof MUSIC!=='undefined')MUSIC.ensure()},
  noise(d){const c=this.c,b=c.createBuffer(1,Math.max(1,c.sampleRate*d|0),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s},
  env(g,t,a,peak,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d)},
  play(n,o={}){if(!this.on||!this.c)return;const c=this.c,t=c.currentTime;
@@ -2088,10 +2127,201 @@ const SFX={c:null,on:true,amb:null,
 };
 function c2(c){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=480;return f}
 
+// ---------- música estilo FC (Web Audio) ----------
+const MUSIC={
+ on:true,mode:'menu',step:0,timer:null,master:null,duckUntil:0,
+ BASS:[73.42,73.42,73.42,82.41, 110,110,110,98, 123.47,123.47,123.47,110, 98,98,110,123.47],
+ CHORDS:[[293.66,369.99,440],[220,277.18,329.63],[246.94,293.66,369.99],[196,246.94,293.66]],
+ MEL:[587.33,0,659.25,739.99, 880,0,739.99,659.25, 587.33,0,554.37,587.33, 659.25,0,493.88,587.33,
+      739.99,0,880,739.99, 659.25,0,587.33,659.25, 739.99,0,587.33,493.88, 587.33,0,0,0],
+ ensure(){
+  if(!this.on||!SFX.c)return;
+  if(!this.master){this.master=SFX.c.createGain();this.master.gain.value=0.001;this.master.connect(SFX.c.destination)}
+  if(!this.timer)this.timer=setInterval(()=>this.tick(),127); // ~118 BPM semicorcheas
+  this.updateVol();
+ },
+ stop(){if(this.timer){clearInterval(this.timer);this.timer=null}if(this.master&&SFX.c)try{this.master.gain.setTargetAtTime(0.0001,SFX.c.currentTime,0.08)}catch(e){}},
+ setEnabled(v){this.on=!!v;if(this.on)this.ensure();else this.stop()},
+ setMode(m){this.mode=m;this.updateVol()},
+ duck(ms=2600){this.duckUntil=performance.now()+ms;this.updateVol()},
+ updateVol(){
+  if(!this.master||!SFX.c)return;
+  const muted=!this.on||document.hidden;
+  const ducked=performance.now()<this.duckUntil;
+  const target=muted?0.0001:(this.mode==='match'?(ducked?0.018:0.042):(ducked?0.05:0.13));
+  try{this.master.gain.setTargetAtTime(target,SFX.c.currentTime,0.12)}catch(e){}
+ },
+ tick(){
+  if(!this.on||!SFX.c||SFX.c.state!=='running'||document.hidden||!this.master)return;
+  this.updateVol();
+  const c=SFX.c,t=c.currentTime+0.02,s=this.step++;
+  const beat=s%16,bar=Math.floor(s/16)%4,mIdx=s%this.MEL.length;
+  try{
+   // bombo (kick)
+   if(beat%4===0||(beat===14&&this.mode==='menu')){
+    const os=c.createOscillator(),g=c.createGain();
+    os.frequency.setValueAtTime(145,t);os.frequency.exponentialRampToValueAtTime(42,t+0.11);
+    g.gain.setValueAtTime(0.55,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.13);
+    os.connect(g).connect(this.master);os.start(t);os.stop(t+0.14);
+   }
+   // caja / palmada en 4 y 12
+   if(beat===4||beat===12){
+    const n=SFX.noise(0.09),f=c.createBiquadFilter(),g=c.createGain();
+    f.type='bandpass';f.frequency.value=1900;f.Q.value=0.9;
+    g.gain.setValueAtTime(this.mode==='match'?0.16:0.24,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.09);
+    n.connect(f).connect(g).connect(this.master);n.start(t);
+   }
+   // charles (hi-hat)
+   if(beat%2===0){
+    const n=SFX.noise(0.03),f=c.createBiquadFilter(),g=c.createGain();
+    f.type='highpass';f.frequency.value=7200;
+    g.gain.setValueAtTime(beat%4===2?0.12:0.06,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.03);
+    n.connect(f).connect(g).connect(this.master);n.start(t);
+   }
+   // bajo sintético
+   if(beat%2===0){
+    const os=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
+    os.type='sawtooth';os.frequency.value=this.BASS[(bar*4+Math.floor(beat/4))%this.BASS.length];
+    f.type='lowpass';f.frequency.value=420;
+    g.gain.setValueAtTime(0.26,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.21);
+    os.connect(f).connect(g).connect(this.master);os.start(t);os.stop(t+0.22);
+   }
+   // acordes de estadio en cada compás
+   if(beat===0||beat===6){
+    const ch=this.CHORDS[bar];
+    for(const fr of ch){
+     const os=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
+     os.type='triangle';os.frequency.value=fr;
+     f.type='lowpass';f.frequency.value=this.mode==='menu'?1800:1100;
+     g.gain.setValueAtTime(0.09,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.42);
+     os.connect(f).connect(g).connect(this.master);os.start(t);os.stop(t+0.44);
+    }
+   }
+   // melodía principal estilo FC (más presente en menús)
+   const mf=this.MEL[mIdx];
+   if(mf&&this.mode==='menu'){
+    const os=c.createOscillator(),g=c.createGain();
+    os.type='square';os.frequency.value=mf;
+    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2200;
+    g.gain.setValueAtTime(0.085,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+    os.connect(f).connect(g).connect(this.master);os.start(t);os.stop(t+0.2);
+   }
+  }catch(e){}
+ },
+ goalFanfare(){
+  if(!this.on||!SFX.c||!this.master)return;
+  const c=SFX.c,t=c.currentTime;
+  try{
+   [[0,293.66],[0.08,369.99],[0.16,440],[0.26,587.33]].forEach(([dt,fr])=>{
+    const os=c.createOscillator(),g=c.createGain();
+    os.type='sawtooth';os.frequency.value=fr;
+    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;
+    g.gain.setValueAtTime(0.22,t+dt);g.gain.exponentialRampToValueAtTime(0.001,t+dt+0.65);
+    os.connect(f).connect(g).connect(this.master);os.start(t+dt);os.stop(t+dt+0.68);
+   });
+  }catch(e){}
+ }
+};
+
+// ---------- comentaristas españoles (Manolo & Paco) ----------
+const COM={
+ on:true,voices:[],capT:0,idleT:7,busyUntil:0,followTimer:null,
+ pick(arr){return arr[Math.floor(Math.random()*arr.length)]},
+ loadVoices(){
+  if(!window.speechSynthesis)return;
+  const all=speechSynthesis.getVoices()||[];
+  const es=all.filter(v=>/^es/i.test(v.lang));
+  if(es.length)this.voices=es;
+ },
+ stop(){
+  if(this.followTimer){clearTimeout(this.followTimer);this.followTimer=null}
+  try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+  const el=$('#comm');if(el)el.classList.remove('show');
+  this.capT=0;this.busyUntil=0;
+ },
+ say(text,opts={}){
+  if(!this.on||!text)return;
+  const now=performance.now(),prio=opts.prio||0,who=opts.who||0;
+  if(prio<2&&now<this.busyUntil)return;
+  if(this.followTimer){clearTimeout(this.followTimer);this.followTimer=null}
+  const el=$('#comm');
+  if(el){
+   el.classList.toggle('alt',who===1);
+   el.querySelector('b').textContent=who===1?'🎧 PACO':'🎙️ MANOLO';
+   el.querySelector('span').textContent=text;
+   el.classList.add('show');
+   this.capT=Math.max(3.2,Math.min(5.8,text.length*0.065));
+  }
+  this.busyUntil=now+(prio===2?3400:prio===1?2400:3600);
+  MUSIC.duck(3200);
+  if(window.speechSynthesis&&SFX.on){
+   try{
+    if(prio>=1)speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='es-ES';
+    u.rate=who===1?1.04:1.12;
+    u.pitch=who===1?0.88:1.05;
+    u.volume=0.95;
+    if(!this.voices.length)this.loadVoices();
+    if(this.voices.length)u.voice=this.voices[who%this.voices.length];
+    speechSynthesis.speak(u);
+   }catch(e){}
+  }
+  if(opts.follow){
+   this.followTimer=setTimeout(()=>{this.followTimer=null;if(match&&!paused)this.say(opts.follow,{who:1-who,prio:1})},2900);
+  }
+ },
+ tick(dt,m){
+  if(this.capT>0){this.capT-=dt;if(this.capT<=0){const el=$('#comm');if(el)el.classList.remove('show')}}
+  if(!this.on||!m||m.state!=='play'||paused)return;
+  this.idleT-=dt;
+  if(this.idleT<=0){
+   this.idleT=rnd(9.5,14.5);
+   const own=m.ball.owner;
+   if(own&&own.role!=='GK'){
+    const tm=m.teams[own.team].d.name,att=m.att(m.teams[own.team],own.x);
+    if(att>0.72)this.say(this.pick([`¡Peligro! ${own.name} encara el área rival.`,`Ataca ${tm} con ${own.name}, ¡puede haber ocasión!`,`Se mete en zona de peligro ${own.name}, atención a la jugada.`]),{who:0,prio:0});
+    else this.say(this.pick([`La mueve ${own.name} en el centro del campo para ${tm}.`,`Buena circulación de balón de ${tm}, buscando espacios.`,`Conduce ${own.name}, intenta romper líneas ${tm}.`,`Partido muy intenso entre ${m.teams[0].d.name} y ${m.teams[1].d.name}.`]),{who:Math.random()<0.35?1:0,prio:0});
+   }
+  }
+ },
+ onKickoff(a,b){
+  this.idleT=9;
+  this.say(this.pick([`¡Arranca el partido! ${a.name} frente a ${b.name}, ambiente de gala en el estadio.`,`¡Rueda el balón! Todo listo para vivir este ${a.name} contra ${b.name}.`]),{who:0,prio:2,follow:this.pick(['Partidazo el que tenemos hoy, Manolo. Veremos quién impone su ritmo.','Las gradas están a rebosar, esto promete ser un espectáculo.'])});
+ },
+ onGoal(t,g,own,m){
+  if(own){this.say(`¡GOOOL en propia puerta! Qué mala fortuna, sube el tanto para ${t.d.name}.`,{who:0,prio:2,follow:'Un golpe durísimo, pero todavía queda partido por delante.'});return}
+  const lead=m.teams[0].score===m.teams[1].score?'¡Empata el encuentro!':`${m.teams[0].d.ab} ${m.teams[0].score}, ${m.teams[1].d.ab} ${m.teams[1].score}.`;
+  this.say(this.pick([`¡GOOOOOL! ¡GOOOOOL de ${g.name}! ¡Qué definición brutal para ${t.d.name}!`,`¡GOLAZO de ${g.name}! ¡Estalla el estadio con el tanto de ${t.d.name}!`,`¡GOOOOOL! ¡Imparable ${g.name}! ${lead}`]),{who:0,prio:2,follow:this.pick([`Qué calidad tiene ${g.name}, la puso donde el portero no podía llegar.`,`Gol importantísimo en el minuto ${g.min}, cambia totalmente el partido.`])});
+ },
+ onEvent(type,data){
+  if(type==='save')this.say(this.pick(['¡PARADA! Seguro el guardameta bajo palos.','¡Atrapa el portero sin problemas!']),{who:0,prio:1});
+  else if(type==='bigsave')this.say(this.pick(['¡PARADÓN descomunal! ¡Qué mano salvadora del portero!','¡MILAGRO bajo palos! ¡Qué reflejos de gato!']),{who:0,prio:2,follow:'Esa parada vale casi tanto como un gol, Manolo.'});
+  else if(type==='post')this.say(this.pick(['¡AL PALO! ¡Se ha salvado por centímetros!','¡A LA MADERA! ¡Tembló toda la portería!']),{who:0,prio:2});
+  else if(type==='shot')this.say(this.pick([`¡Prueba el disparo ${data.name}!`,`¡Le pega con todo ${data.name}!`,`¡Chuta ${data.name} buscando portería!`]),{who:0,prio:1});
+  else if(type==='foul')this.say(this.pick(['¡Falta! El árbitro detiene el juego.','Infracción clara, oportunidad a balón parado.']),{who:0,prio:1});
+  else if(type==='card'){
+   if(data.card==='yellow')this.say(`¡Tarjeta amarilla para ${data.name}! Tendrá que medirse a partir de ahora.`,{who:1,prio:1});
+   else this.say(`¡TARJETA ROJA para ${data.name}! ¡Se queda con uno menos!`,{who:0,prio:2,follow:'Durísimo golpe para el equipo, toca reorganizarse.'});
+  }
+  else if(type==='offside')this.say(this.pick(['¡Bandera arriba! Fuera de juego bien señalado.','Estaba adelantado, el asistente levanta el banderín.']),{who:1,prio:1});
+  else if(type==='corner')this.say(this.pick(['¡Córner! Suben los centrales al remate.','Saque de esquina, peligro en el área.']),{who:0,prio:1});
+  else if(type==='penalty')this.say('¡PENALTI! ¡El árbitro señala los once metros! Máxima tensión.',{who:0,prio:2});
+  else if(type==='sub')this.say(`Cambio táctico: entra ${data.inName} al terreno de juego en lugar de ${data.outName}.`,{who:1,prio:1});
+  else if(type==='half')this.say('¡Descanso en el estadio! Tiempo para reponer fuerzas y ajustar tácticas.',{who:0,prio:2});
+  else if(type==='end'){
+   const [a,b]=data.teams,w=data.res.winner;
+   if(w<0)this.say(`¡Final del partido! Empate entre ${a.d.name} y ${b.d.name}.`,{who:0,prio:2});
+   else this.say(`¡PITIDO FINAL! ¡Victoria para ${data.teams[w].d.name}! ¡Qué gran partido hemos vivido!`,{who:0,prio:2});
+  }
+ }
+};
+if(window.speechSynthesis){COM.loadVoices();speechSynthesis.onvoiceschanged=()=>COM.loadVoices()}
+
 // ---------- estado ----------
-const settings=Object.assign({diff:'normal',mins:6,sound:true,cam:'tele'},store.get('sc_settings',{}));
+const settings=Object.assign({diff:'normal',mins:6,sound:true,music:true,comm:true,cam:'tele'},store.get('sc_settings',{}));
 if(!CAM_PRESETS[settings.cam])settings.cam='tele';
-SFX.on=settings.sound;
+SFX.on=settings.sound;MUSIC.on=settings.music;COM.on=settings.comm;
 let mode=null,picks=[],match=null,kits=null,paused=false,cup=store.get('sc_cup',null),lastResult=null,viewRound=0;
 const cv=$('#cv'),R=new Renderer(cv),mini=$('#mini');
 R.setCam(settings.cam);
@@ -2105,21 +2335,46 @@ let attract=null,attractKits=null;
 function syncCamUI(){
  document.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cam===settings.cam));
 }
+function syncAudioUI(){
+ $('#soundBtn').textContent=settings.sound?'🔊 Sonido sí':'🔇 Sonido no';
+ const mt=settings.music?'🎵 Música sí':'🔇 Música no';
+ const ct=settings.comm?'🎙️ Comentaristas sí':'🔇 Comentaristas no';
+ $('#musicBtn').textContent=mt;$('#pMusicBtn').textContent=mt;
+ $('#commBtn').textContent=ct;$('#pCommBtn').textContent=ct;
+}
 function setCamMode(cam,announce){
  if(!CAM_PRESETS[cam])return;
  settings.cam=cam;R.setCam(cam);saveSettings();syncCamUI();
  if(announce&&match)tick(`Cámara: <b>${CAM_PRESETS[cam].name}</b>`,'🎥');
 }
 
+const THIRD_KITS=[
+ {s:'#151928',p:'#151928',d:'#FFC531'},
+ {s:'#00B4D8',p:'#0F1E4A',d:'#FFFFFF'},
+ {s:'#F4F4F0',p:'#1B2A6B',d:'#00A878'},
+ {s:'#6D28D9',p:'#1E1B4B',d:'#C8FF2E'},
+ {s:'#D90429',p:'#141724',d:'#FFFFFF'}
+];
+function kitOptions(team){
+ const k1=Object.assign({label:'1ª Local'},team.k1);
+ const k2=Object.assign({label:'2ª Visitante'},team.k2);
+ const k3Base=THIRD_KITS.slice().sort((u,v)=>Math.min(cdist(v.s,k1.s),cdist(v.s,k2.s))-Math.min(cdist(u.s,k1.s),cdist(u.s,k2.s)))[0];
+ const k3=Object.assign({label:'3ª Alternativa'},k3Base);
+ return[k1,k2,k3];
+}
+function assignGKs(k0,k1){
+ const a=Object.assign({},k0),b=Object.assign({},k1);
+ const gks=['#2ECC71','#FFB703','#9B5DE5','#F15BB5','#00BBF9','#3A3A3A'];
+ const pick=ex=>gks.slice().sort((u,v)=>Math.min(...ex.map(e=>cdist(v,e)))-Math.min(...ex.map(e=>cdist(u,e))))[0];
+ a.gk=pick([a.s,b.s]);b.gk=pick([a.s,b.s,a.gk]);
+ return[a,b];
+}
 function makeKits(a,b){
  const k0=Object.assign({},a.k1);
  const ok=k=>cdist(k0.s,k.s)>=130&&!(cdist(k0.s,k.s)<170&&cdist(k0.p,k.p)<90);
  const cands=[b.k1,b.k2,{s:'#F2F2EE',p:'#F2F2EE',d:'#F2F2EE'},{s:'#1A1F3D',p:'#1A1F3D',d:'#1A1F3D'},{s:'#7A1C2E',p:'#F2F2EE',d:'#7A1C2E'}];
  const k1=Object.assign({},cands.find(ok)||cands[1]);
- const gks=['#2ECC71','#FFB703','#9B5DE5','#F15BB5','#00BBF9','#3A3A3A'];
- const pick=(ex)=>gks.slice().sort((u,v)=>Math.min(...ex.map(e=>cdist(v,e)))-Math.min(...ex.map(e=>cdist(u,e))))[0];
- k0.gk=pick([k0.s,k1.s]);k1.gk=pick([k0.s,k1.s,k0.gk]);
- return[k0,k1];
+ return assignGKs(k0,k1);
 }
 function newAttract(){
  const ids=TEAMS.map(t=>t.id).sort(()=>Math.random()-0.5);const a=T(ids[0]),b=T(ids[1]);
@@ -2131,15 +2386,15 @@ function show(id){
  document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);
  const inGame=id===null;$('#hud').hidden=!inGame;$('#touch').hidden=!(inGame&&isTouch);
  document.body.classList.toggle('ingame',inGame);
- if(!inGame){SFX.ambient(false)}
+ MUSIC.setMode(inGame?'match':'menu');
+ if(!inGame){SFX.ambient(false);COM.stop()}
 }
 function renderMenu(){
  $('#contBtn').hidden=!(cup&&!cup.done);
  if(cup&&!cup.done){const u=T(cup.user);$('#contBtn').innerHTML=`▶ Seguir ${cup.kind==='wc'?'el Mundial':'la copa'}<small>con ${u.flag} ${u.name}</small>`}
  document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.diff===settings.diff));
  document.querySelectorAll('[data-mins]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mins===settings.mins));
- syncCamUI();
- $('#soundBtn').textContent=settings.sound?'🔊 Sonido sí':'🔇 Sonido no';
+ syncCamUI();syncAudioUI();
  if(car){const c=CL(car.user);$('#carBtn').innerHTML=`💼 Carrera: ${c.badge} ${c.name}<small>Temporada ${car.season}, jornada ${Math.min(car.md+1,MDS)}. ¡Sigue!</small>`}else $('#carBtn').innerHTML='💼 Modo Carrera<small>Elige un club, ficha jugadores y gana ligas</small>';
  show('menu');
 }
@@ -2269,11 +2524,57 @@ let sq=null,pending=null;
 function getRen(team){return store.get('sc_names',{})[team.id]||{}}
 function loadLU(team){const sqd=squadOf(team),l=store.get('sc_lu',{})[team.id];return validLineup(sqd,l)?JSON.parse(JSON.stringify(l)):autoXI(sqd,'4-4-2')}
 function saveLU(team,l){const all=store.get('sc_lu',{});all[team.id]=l;store.set('sc_lu',all)}
+let kitSel=null;
+function chosenKits(){
+ if(!kitSel)return makeKits(pending.a,pending.b);
+ return assignGKs(kitSel.opts[0][kitSel.idx[0]],kitSel.opts[1][kitSel.idx[1]]);
+}
 function startMatch(a,b,ko=true){
- SFX.init();pending={a,b,ko};const humans=mode==='vs'?[0,1]:[0];
- sq={mode:'pre',teams:[a,b],kits:makeKits(a,b),humans,cur:0,lus:[loadLU(a),mode==='vs'?loadLU(b):null],sel:null};
+ SFX.init();pending={a,b,ko};
+ const o0=kitOptions(a),o1=kitOptions(b);
+ const ok=k=>cdist(o0[0].s,k.s)>=130&&!(cdist(o0[0].s,k.s)<170&&cdist(o0[0].p,k.p)<90);
+ let i1=o1.findIndex(ok);if(i1<0)i1=1;
+ kitSel={teams:[a,b],opts:[o0,o1],idx:[0,i1]};
+ renderKits();
+}
+function renderKits(){
+ const g=$('#kitGrid');g.innerHTML='';
+ const [a,b]=kitSel.teams;
+ const roles=mode==='vs'?['Jugador 1','Jugador 2']:['Tu equipo','Rival'];
+ kitSel.teams.forEach((tm,ti)=>{
+  const card=document.createElement('div');card.className='kit-card';
+  const curK=kitSel.opts[ti][kitSel.idx[ti]];
+  card.innerHTML=`<div class="kit-role">${roles[ti]}</div><h3><span>${tm.flag}</span><span>${esc(tm.name)}</span></h3><canvas class="kit-prev" width="150" height="165"></canvas><div class="kit-opts"></div>`;
+  const cvp=card.querySelector('canvas'),ctx=cvp.getContext('2d');
+  ctx.clearRect(0,0,150,165);
+  ctx.save();ctx.translate(75,152);R.frontMan(ctx,128,curK,true,1,ti===0?10:9);ctx.restore();
+  const row=card.querySelector('.kit-opts');
+  kitSel.opts[ti].forEach((k,ki)=>{
+   const btn=document.createElement('button');btn.className='kit-btn';
+   btn.setAttribute('aria-pressed',ki===kitSel.idx[ti]);
+   btn.innerHTML=`${shirtSVG(k)}<span>${k.label}</span>`;
+   btn.onclick=()=>{SFX.init();kitSel.idx[ti]=ki;renderKits()};
+   row.appendChild(btn);
+  });
+  g.appendChild(card);
+ });
+ const k0=kitSel.opts[0][kitSel.idx[0]],k1=kitSel.opts[1][kitSel.idx[1]];
+ $('#kitWarn').hidden=cdist(k0.s,k1.s)>=120;
+ show('kits');
+}
+function openPreSquad(){
+ const {a,b}=pending,humans=mode==='vs'?[0,1]:[0];
+ sq={mode:'pre',teams:[a,b],kits:chosenKits(),humans,cur:0,lus:[loadLU(a),mode==='vs'?loadLU(b):null],sel:null};
  $('#sqMsg').className='';$('#sqMsg').textContent='Toca un jugador y luego otro para cambiarlos de sitio, o uno del banquillo para meterlo en el once.';
  renderSquad();
+}
+function kitsGo(){
+ const {a,b,ko}=pending;
+ const lus=[loadLU(a),mode==='vs'?loadLU(b):null];
+ launchMatch(a,b,ko,lus,chosenKits());
+}
+function kitsBack(){
+ kitSel=null;if(isCup())renderBracket();else if(mode==='car')renderCareer();else{picks.pop();renderPick()}
 }
 function openLive(){
  if(!match)return;sq={mode:'live',humans:mode==='vs'?[0,1]:[0],cur:0,sel:null};
@@ -2352,15 +2653,15 @@ function pickP(kind,num){
 function squadGo(){
  if(sq.mode==='live'){sq=null;paused=false;$('#pause').hidden=true;show(null);SFX.ambient(true);return}
  for(const h of sq.humans)saveLU(sq.teams[h],sq.lus[h]);
- const lus=[sq.lus[0],sq.lus[1]];sq=null;launchMatch(pending.a,pending.b,pending.ko,lus);
+ const lus=[sq.lus[0],sq.lus[1]],ck=sq.kits;sq=null;launchMatch(pending.a,pending.b,pending.ko,lus,ck);
 }
 function squadBack(){
  if(sq.mode==='live'){sq=null;show(null);$('#pause').hidden=false;return}
- sq=null;if(isCup())renderBracket();else if(mode==='car')renderCareer();else{picks.pop();renderPick()}
+ sq=null;if(kitSel)renderKits();else if(isCup())renderBracket();else if(mode==='car')renderCareer();else{picks.pop();renderPick()}
 }
-function launchMatch(a,b,ko,lineups){
+function launchMatch(a,b,ko,lineups,customKits){
  SFX.init();lastResult=null;
- kits=makeKits(a,b);
+ kits=customKits||makeKits(a,b);
  const humans=mode==='vs'?[0,1]:[0];
  match=new Match({teams:[a,b],humans,diff:settings.diff,halfSecs:settings.mins*30,knockout:ko,lineups,ren:[getRen(a),getRen(b)],twoP:mode==='vs',onEvent:onEv});
  for(const h of[0,1]){Object.assign(HI[h],{mx:0,my:0,pass:false,passP:false,shoot:false,shootP:false,shootR:false,thruP:false,slideP:false,tOn:false,tx:0,ty:0});match.inputs[h]=humans.includes(h)?HI[h]:null}
@@ -2369,6 +2670,7 @@ function launchMatch(a,b,ko,lineups){
  buildTouch(humans.length);paused=false;$('#pkUI').hidden=true;
  document.body.classList.toggle('vs',mode==='vs');$('#ticker').classList.remove('show');tickT=0;R.follow(match,0,true);show(null);SFX.ambient(true);
  banner(`${a.flag} ${a.name} contra ${b.name} ${b.flag}`,true);
+ COM.onKickoff(a,b);
 }
 let bannerT=0;
 const TICON={'Falta':'🛑','¡Fuera de juego!':'🚩','Córner':'⛳','Saque de banda':'🙌','Saque de puerta':'🧤','¡Parada!':'🧤','¡Paradón!':'🧤','¡Al palo!':'💥','¡Al larguero!':'💥','¡Penalti!':'🎯'};
@@ -2378,19 +2680,28 @@ function banner(text,big,sub){if(!big){tick(text,TICON[text]);return}const el=$(
 function onEv(e){
  if(!match)return;
  switch(e.type){
-  case 'kick':SFX.play('kick',{hard:e.hard});break;
+  case 'kick':SFX.play('kick',{hard:e.hard});if(e.hard&&e.name&&Math.random()<0.65)COM.onEvent('shot',{name:e.name});break;
   case 'whistle':SFX.play('whistle',{long:e.long});break;
-  case 'post':SFX.play('post');SFX.play('ooh');break;
-  case 'banner':if(e.text==='¡GOOOL!'||e.text==='¡Gol en propia puerta!')break;banner(e.text,e.big);if(/Parad/.test(e.text))SFX.play('ooh');break;
-  case 'goal':{SFX.play('goal');const t=match.teams[e.team],g=t.goals[t.goals.length-1];
+  case 'post':SFX.play('post');SFX.play('ooh');COM.onEvent('post');break;
+  case 'banner':if(e.text==='¡GOOOL!'||e.text==='¡Gol en propia puerta!')break;banner(e.text,e.big);
+   if(e.text==='¡Paradón!'){SFX.play('ooh');COM.onEvent('bigsave')}
+   else if(e.text==='¡Parada!'){SFX.play('ooh');COM.onEvent('save')}
+   else if(e.text==='Falta')COM.onEvent('foul');
+   else if(e.text==='¡Fuera de juego!')COM.onEvent('offside');
+   else if(e.text==='Córner')COM.onEvent('corner');
+   else if(e.text==='¡Penalti!')COM.onEvent('penalty');
+   else if(e.text==='Descanso')COM.onEvent('half');
+   break;
+  case 'goal':{SFX.play('goal');MUSIC.goalFanfare();const t=match.teams[e.team],g=t.goals[t.goals.length-1];
    banner(e.own?'¡Gol en propia puerta!':'¡GOOOL!',true,e.own?`a favor de ${t.d.flag} ${t.d.name}, minuto ${g.min}`:`de ${g.name} (#${g.num}), ${t.d.flag} ${t.d.name}, minuto ${g.min}`);
-   const s=$('#s'+e.team);s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');break}
-  case 'card':{const t=match.teams[e.team];tick(`${e.card==='yellow'?'Amarilla':e.card==='red2'?'Segunda amarilla: ¡roja!':'¡Tarjeta roja!'} para ${e.name} (#${e.num}) de ${t.d.ab}`,e.card==='yellow'?'y':'r');break}
-  case 'sub':{const t=match.teams[e.team];tick(`Cambio en ${t.d.ab}: entra ${e.inName} (#${e.in}), sale ${e.outName} (#${e.out})`,'🔁');break}
+   const s=$('#s'+e.team);s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');
+   COM.onGoal(t,g,e.own,match);break}
+  case 'card':{const t=match.teams[e.team];tick(`${e.card==='yellow'?'Amarilla':e.card==='red2'?'Segunda amarilla: ¡roja!':'¡Tarjeta roja!'} para ${e.name} (#${e.num}) de ${t.d.ab}`,e.card==='yellow'?'y':'r');COM.onEvent('card',e);break}
+  case 'sub':{const t=match.teams[e.team];tick(`Cambio en ${t.d.ab}: entra ${e.inName} (#${e.in}), sale ${e.outName} (#${e.out})`,'🔁');COM.onEvent('sub',e);break}
   case 'pkprep':case 'pkpick':renderPK();break;
-  case 'pkgoal':SFX.play('goal');banner('¡GOOOL!',true);renderPK();break;
-  case 'pkmiss':SFX.play('ooh');banner(e.res==='save'?'¡Parada!':e.res==='post'?'¡Al palo!':'¡Fuera!',true);renderPK();break;
-  case 'end':lastResult=e.result;SFX.play('whistle',{long:true});setTimeout(()=>{if(match&&lastResult)endMatch()},2200);break;
+  case 'pkgoal':SFX.play('goal');MUSIC.goalFanfare();banner('¡GOOOL!',true);COM.say('¡GOOOOOL de penalti! ¡Imparable desde los once metros!',{who:0,prio:2});renderPK();break;
+  case 'pkmiss':SFX.play('ooh');banner(e.res==='save'?'¡Parada!':e.res==='post'?'¡Al palo!':'¡Fuera!',true);COM.say(e.res==='save'?'¡PARADÓN del portero en el penalti!':e.res==='post'?'¡Al palo! ¡Qué drama en el penalti!':'¡Fuera! ¡Se marcha desviado el penalti!',{who:0,prio:2});renderPK();break;
+  case 'end':lastResult=e.result;SFX.play('whistle',{long:true});COM.onEvent('end',{teams:match.teams,res:e.result});setTimeout(()=>{if(match&&lastResult)endMatch()},2200);break;
  }
 }
 let cardT=0;
@@ -2516,7 +2827,7 @@ function readInputs(){
  for(let h=0;h<n;h++){const i=HI[h];
   if(i.tOn){i.mx=i.tx;i.my=i.ty}else if(i.pOn){i.mx=i.px;i.my=i.py}else{i.mx=(keys[h+'right']?1:0)-(keys[h+'left']?1:0);i.my=(keys[h+'down']?1:0)-(keys[h+'up']?1:0)}}
 }
-function togglePause(){if(!match)return;paused=!paused;$('#pause').hidden=!paused;for(const i of HI)Object.assign(i,{passP:false,shootP:false,shootR:false,thruP:false,slideP:false,pass:false,shoot:false});if(paused){SFX.ambient(false)}else SFX.ambient(true)}
+function togglePause(){if(!match)return;paused=!paused;$('#pause').hidden=!paused;for(const i of HI)Object.assign(i,{passP:false,shootP:false,shootR:false,thruP:false,slideP:false,pass:false,shoot:false});if(paused){SFX.ambient(false);COM.stop()}else SFX.ambient(true)}
 
 // ---------- bucle ----------
 let last=performance.now(),acc=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2555,6 +2866,7 @@ function frame(now){
   if(match.state==='pk'&&$('#pkUI').hidden)renderPK();
   const th=!(isTouch&&match.state!=='pk');if($('#touch').hidden!==th)$('#touch').hidden=th;
  }
+ COM.tick(dt,match);
  if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('#banner').className=''}
  if(tickT>0){tickT-=dt;if(tickT<=0)$('#ticker').classList.remove('show')}
  drawConfetti(dt);
@@ -2811,15 +3123,20 @@ function bind(){
  document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{settings.diff=b.dataset.diff;saveSettings();renderMenu()});
  document.querySelectorAll('[data-mins]').forEach(b=>b.onclick=()=>{settings.mins=+b.dataset.mins;saveSettings();renderMenu()});
  document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>setCamMode(b.dataset.cam,!!match));
- $('#soundBtn').onclick=()=>{settings.sound=!settings.sound;SFX.on=settings.sound;saveSettings();SFX.init();renderMenu()};
+ $('#soundBtn').onclick=()=>{settings.sound=!settings.sound;SFX.on=settings.sound;saveSettings();SFX.init();syncAudioUI()};
+ const togMusic=()=>{settings.music=!settings.music;saveSettings();SFX.init();MUSIC.setEnabled(settings.music);syncAudioUI()};
+ const togComm=()=>{settings.comm=!settings.comm;COM.on=settings.comm;if(!COM.on)COM.stop();saveSettings();syncAudioUI()};
+ $('#musicBtn').onclick=togMusic;$('#pMusicBtn').onclick=togMusic;
+ $('#commBtn').onclick=togComm;$('#pCommBtn').onclick=togComm;
+ $('#kitsBack').onclick=kitsBack;$('#kitsTac').onclick=openPreSquad;$('#kitsGo').onclick=kitsGo;
  $('#pauseBtn').onclick=togglePause;
  $('#tacBtn').onclick=openLive;$('#sqGo').onclick=squadGo;$('#sqBack').onclick=squadBack;
  $('#resumeBtn').onclick=togglePause;
- $('#quitBtn').onclick=()=>{match=null;paused=false;$('#pause').hidden=true;if(isCup())renderBracket();else if(mode==='car')renderCareer();else renderMenu()};
+ $('#quitBtn').onclick=()=>{match=null;paused=false;$('#pause').hidden=true;COM.stop();if(isCup())renderBracket();else if(mode==='car')renderCareer();else renderMenu()};
  $('#pauseHelp').innerHTML=helpKeys();
  $('#portraitOk').onclick=()=>document.body.classList.add('portrait-ok');
  addEventListener('resize',()=>R.resize());
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&match&&!paused)togglePause()});
+ document.addEventListener('visibilitychange',()=>{MUSIC.updateVol();if(document.hidden&&match&&!paused)togglePause()});
 }
 function helpKeys(){return `<p><b>Botones:</b> A tiro o robar, B pase, X pase al hueco, Y segada.</p><p><b>Teclado, un jugador:</b> WASD o flechas para correr. K o Espacio es A, L es B, J es X, I es Y. Pulsa <kbd>C</kbd> para cambiar la cámara FC.</p><p><b>Teclado, dos jugadores:</b> J1 usa WASD con G (A), H (B), F (X) y T (Y). J2 usa flechas con K (A), L (B), J (X) e I (Y).</p><p><b>Mando:</b> stick o cruceta para correr, Start para pausar.</p>`}
 newAttract();bind();R.resize();renderMenu();initSplash();requestAnimationFrame(frame);
