@@ -366,6 +366,7 @@ body.touch #comm{top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));ma
     <label>Cámara FC</label><div class="seg"><button data-cam="tele">Tele</button><button data-cam="coop">Co-Op</button><button data-cam="dyn">Dinámica</button><button data-cam="bcast">TV</button></div>
     <label>Clima</label><div class="seg"><button data-wth="auto">Aleatorio</button><button data-wth="clear">☀️ Normal</button><button data-wth="rain">🌧️ Lluvia</button><button data-wth="snow">❄️ Nieve</button></div>
     <button class="chip" id="musicBtn">🎵 Música sí</button>
+    <button class="chip" id="nextTrackBtn" title="Siguiente canción">⏭️ Canción</button>
     <button class="chip" id="commBtn">🎙️ Comentaristas sí</button>
     <button class="chip" id="soundBtn">🔊 Sonido sí</button>
     <button class="chip" id="helpBtn">🎮 Cómo se juega</button>
@@ -486,7 +487,7 @@ body.touch #comm{top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));ma
   <button class="bigbtn gold" id="resumeBtn">▶ Seguir jugando</button>
   <button class="bigbtn" id="tacBtn">🔁 Cambios y táctica<small>Alineación, formación, mentalidad y presión</small></button>
   <div class="pcam"><label>🎥 Cámara estilo FC (tecla C)</label><div class="seg"><button data-cam="tele">Tele</button><button data-cam="coop">Co-Op</button><button data-cam="dyn">Dinámica</button><button data-cam="bcast">TV</button></div></div>
-  <div class="paudio"><button class="chip" id="pMusicBtn">🎵 Música sí</button><button class="chip" id="pCommBtn">🎙️ Comentaristas sí</button></div>
+  <div class="paudio"><button class="chip" id="pMusicBtn">🎵 Música sí</button><button class="chip" id="pNextTrackBtn">⏭️ Canción</button><button class="chip" id="pCommBtn">🎙️ Comentaristas sí</button></div>
   <button class="bigbtn" id="quitBtn">Salir del partido</button>
   <div id="pauseHelp"></div>
  </div>
@@ -2172,18 +2173,69 @@ const SFX={c:null,on:true,amb:null,
 };
 function c2(c){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=480;return f}
 
-// ---------- música estilo FC (Web Audio) ----------
+// ---------- música estilo FC (banda sonora de 5 canciones) ----------
 const MUSIC={
- on:true,mode:'menu',step:0,timer:null,master:null,duckUntil:0,
- BASS:[73.42,73.42,73.42,82.41, 110,110,110,98, 123.47,123.47,123.47,110, 98,98,110,123.47],
- CHORDS:[[293.66,369.99,440],[220,277.18,329.63],[246.94,293.66,369.99],[196,246.94,293.66]],
- MEL:[587.33,0,659.25,739.99, 880,0,739.99,659.25, 587.33,0,554.37,587.33, 659.25,0,493.88,587.33,
-      739.99,0,880,739.99, 659.25,0,587.33,659.25, 739.99,0,587.33,493.88, 587.33,0,0,0],
+ on:true,mode:'menu',trackIdx:0,step:0,loops:0,timer:null,master:null,duckUntil:0,
+ TRACKS:[
+  {
+   name:'⚡ Stadium Anthem',bpm:120,lead:'square',
+   kick:[0,4,8,12,14],snare:[4,12],hat:[0,2,4,6,8,10,12,14],
+   bass:[73.42,73.42,73.42,82.41, 110,110,110,98, 123.47,123.47,123.47,110, 98,98,110,123.47],
+   chords:[[293.66,369.99,440],[220,277.18,329.63],[246.94,293.66,369.99],[196,246.94,293.66]],
+   mel:[587.33,0,659.25,739.99, 880,0,739.99,659.25, 587.33,0,554.37,587.33, 659.25,0,493.88,587.33,
+        739.99,0,880,739.99, 659.25,0,587.33,659.25, 739.99,0,587.33,493.88, 587.33,0,0,0]
+  },
+  {
+   name:'🌴 Samba Nocturna',bpm:114,lead:'triangle',
+   kick:[0,3,6,8,11,14],snare:[4,12,15],hat:[0,2,4,5,8,10,12,13],
+   bass:[110,110,130.81,146.83, 87.31,87.31,98,110, 130.81,130.81,146.83,130.81, 98,98,110,123.47],
+   chords:[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]],
+   mel:[440,523.25,0,659.25, 587.33,0,523.25,440, 523.25,0,587.33,659.25, 783.99,0,659.25,587.33,
+        659.25,587.33,523.25,0, 440,523.25,587.33,0, 523.25,0,493.88,440, 440,0,0,0]
+  },
+  {
+   name:'🌃 Neon Kickoff',bpm:126,lead:'sawtooth',
+   kick:[0,4,8,12],snare:[4,12],hat:[0,1,2,4,6,8,9,10,12,14,15],
+   bass:[82.41,164.81,82.41,164.81, 65.41,130.81,65.41,130.81, 98,196,98,196, 73.42,146.83,82.41,146.83],
+   chords:[[164.81,196,246.94],[130.81,164.81,196],[196,246.94,293.66],[146.83,185,220]],
+   mel:[659.25,0,783.99,659.25, 987.77,0,783.99,659.25, 523.25,0,659.25,783.99, 739.99,0,587.33,0,
+        659.25,739.99,783.99,0, 987.77,880,783.99,0, 739.99,0,659.25,587.33, 659.25,0,0,0]
+  },
+  {
+   name:'🏆 Copa Dorada',bpm:118,lead:'sawtooth',
+   kick:[0,4,8,10,12],snare:[4,12,14],hat:[0,2,4,6,8,10,12,14],
+   bass:[98,98,110,123.47, 73.42,73.42,82.41,98, 82.41,82.41,98,110, 65.41,65.41,73.42,82.41],
+   chords:[[196,246.94,293.66],[146.83,185,220],[164.81,196,246.94],[130.81,164.81,196]],
+   mel:[392,0,493.88,587.33, 783.99,0,739.99,587.33, 659.25,0,587.33,493.88, 523.25,0,587.33,0,
+        783.99,0,880,783.99, 739.99,0,587.33,659.25, 587.33,0,493.88,440, 392,0,0,0]
+  },
+  {
+   name:'🔥 Ritmo Urbano',bpm:106,lead:'square',
+   kick:[0,3,6,10,12],snare:[4,12],hat:[0,2,3,4,6,8,10,11,12,14],
+   bass:[65.41,65.41,77.78,65.41, 103.83,103.83,98,87.31, 77.78,77.78,87.31,98, 98,98,87.31,77.78],
+   chords:[[261.63,311.13,392],[207.65,261.63,311.13],[311.13,392,466.16],[196,246.94,293.66]],
+   mel:[523.25,0,622.25,587.33, 523.25,0,392,0, 466.16,0,523.25,622.25, 587.33,0,466.16,0,
+        622.25,0,698.46,622.25, 587.33,0,523.25,466.16, 523.25,0,392,466.16, 523.25,0,0,0]
+  }
+ ],
+ cur(){return this.TRACKS[this.trackIdx%this.TRACKS.length]},
+ startTimer(){
+  if(this.timer){clearInterval(this.timer);this.timer=null}
+  const ms=Math.round(60000/(this.cur().bpm*4));
+  this.timer=setInterval(()=>this.tick(),ms);
+ },
  ensure(){
   if(!this.on||!SFX.c)return;
   if(!this.master){this.master=SFX.c.createGain();this.master.gain.value=0.001;this.master.connect(SFX.c.destination)}
-  if(!this.timer)this.timer=setInterval(()=>this.tick(),127); // ~118 BPM semicorcheas
+  if(!this.timer)this.startTimer();
   this.updateVol();
+ },
+ next(announce=false){
+  this.trackIdx=(this.trackIdx+1)%this.TRACKS.length;
+  this.step=0;this.loops=0;
+  if(this.on&&SFX.c)this.startTimer();
+  if(typeof syncAudioUI==='function')syncAudioUI();
+  if(announce&&match)tick(`Ahora suena: <b>${this.cur().name}</b>`,'🎵');
  },
  stop(){if(this.timer){clearInterval(this.timer);this.timer=null}if(this.master&&SFX.c)try{this.master.gain.setTargetAtTime(0.0001,SFX.c.currentTime,0.08)}catch(e){}},
  setEnabled(v){this.on=!!v;if(this.on)this.ensure();else this.stop()},
@@ -2193,63 +2245,65 @@ const MUSIC={
   if(!this.master||!SFX.c)return;
   const muted=!this.on||document.hidden;
   const ducked=performance.now()<this.duckUntil;
-  const target=muted?0.0001:(this.mode==='match'?(ducked?0.018:0.042):(ducked?0.05:0.13));
+  const target=muted?0.0001:(this.mode==='match'?(ducked?0.024:0.068):(ducked?0.06:0.14));
   try{this.master.gain.setTargetAtTime(target,SFX.c.currentTime,0.12)}catch(e){}
  },
  tick(){
   if(!this.on||!SFX.c||SFX.c.state!=='running'||document.hidden||!this.master)return;
   this.updateVol();
-  const c=SFX.c,t=c.currentTime+0.02,s=this.step++;
-  const beat=s%16,bar=Math.floor(s/16)%4,mIdx=s%this.MEL.length;
+  const tr=this.cur(),c=SFX.c,t=c.currentTime+0.02,s=this.step++;
+  const beat=s%16,bar=Math.floor(s/16)%4,mIdx=s%tr.mel.length;
+  // cambia automáticamente a la siguiente canción tras ~45-55 segundos
+  if(s>0&&s%384===0){this.next(!!match);return}
   try{
    // bombo (kick)
-   if(beat%4===0||(beat===14&&this.mode==='menu')){
+   if(tr.kick.includes(beat)){
     const os=c.createOscillator(),g=c.createGain();
-    os.frequency.setValueAtTime(145,t);os.frequency.exponentialRampToValueAtTime(42,t+0.11);
-    g.gain.setValueAtTime(0.55,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.13);
+    os.frequency.setValueAtTime(148,t);os.frequency.exponentialRampToValueAtTime(42,t+0.11);
+    g.gain.setValueAtTime(0.56,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.13);
     os.connect(g).connect(this.master);os.start(t);os.stop(t+0.14);
    }
-   // caja / palmada en 4 y 12
-   if(beat===4||beat===12){
+   // caja / palmada
+   if(tr.snare.includes(beat)){
     const n=SFX.noise(0.09),f=c.createBiquadFilter(),g=c.createGain();
-    f.type='bandpass';f.frequency.value=1900;f.Q.value=0.9;
-    g.gain.setValueAtTime(this.mode==='match'?0.16:0.24,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.09);
+    f.type='bandpass';f.frequency.value=1950;f.Q.value=0.9;
+    g.gain.setValueAtTime(this.mode==='match'?0.18:0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.09);
     n.connect(f).connect(g).connect(this.master);n.start(t);
    }
    // charles (hi-hat)
-   if(beat%2===0){
+   if(tr.hat.includes(beat)){
     const n=SFX.noise(0.03),f=c.createBiquadFilter(),g=c.createGain();
-    f.type='highpass';f.frequency.value=7200;
+    f.type='highpass';f.frequency.value=7400;
     g.gain.setValueAtTime(beat%4===2?0.12:0.06,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.03);
     n.connect(f).connect(g).connect(this.master);n.start(t);
    }
    // bajo sintético
    if(beat%2===0){
     const os=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
-    os.type='sawtooth';os.frequency.value=this.BASS[(bar*4+Math.floor(beat/4))%this.BASS.length];
-    f.type='lowpass';f.frequency.value=420;
+    os.type='sawtooth';os.frequency.value=tr.bass[(bar*4+Math.floor(beat/4))%tr.bass.length];
+    f.type='lowpass';f.frequency.value=440;
     g.gain.setValueAtTime(0.26,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.21);
     os.connect(f).connect(g).connect(this.master);os.start(t);os.stop(t+0.22);
    }
-   // acordes de estadio en cada compás
-   if(beat===0||beat===6){
-    const ch=this.CHORDS[bar];
+   // acordes de estadio
+   if(beat===0||beat===6||beat===10){
+    const ch=tr.chords[bar];
     for(const fr of ch){
      const os=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
      os.type='triangle';os.frequency.value=fr;
-     f.type='lowpass';f.frequency.value=this.mode==='menu'?1800:1100;
-     g.gain.setValueAtTime(0.09,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.42);
-     os.connect(f).connect(g).connect(this.master);os.start(t);os.stop(t+0.44);
+     f.type='lowpass';f.frequency.value=this.mode==='menu'?1900:1300;
+     g.gain.setValueAtTime(beat===0?0.09:0.055,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.38);
+     os.connect(f).connect(g).connect(this.master);os.start(t);os.stop(t+0.4);
     }
    }
-   // melodía principal estilo FC (más presente en menús)
-   const mf=this.MEL[mIdx];
-   if(mf&&this.mode==='menu'){
-    const os=c.createOscillator(),g=c.createGain();
-    os.type='square';os.frequency.value=mf;
-    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2200;
-    g.gain.setValueAtTime(0.085,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
-    os.connect(f).connect(g).connect(this.master);os.start(t);os.stop(t+0.2);
+   // melodía principal (suena tanto en menús como en partido)
+   const mf=tr.mel[mIdx];
+   if(mf){
+    const os=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+    os.type=tr.lead||'square';os.frequency.value=mf;
+    f.type='lowpass';f.frequency.value=this.mode==='menu'?2300:1450;
+    g.gain.setValueAtTime(this.mode==='menu'?0.088:0.052,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.19);
+    os.connect(f).connect(g).connect(this.master);os.start(t);os.stop(t+0.21);
    }
   }catch(e){}
  },
@@ -2257,12 +2311,12 @@ const MUSIC={
   if(!this.on||!SFX.c||!this.master)return;
   const c=SFX.c,t=c.currentTime;
   try{
-   [[0,293.66],[0.08,369.99],[0.16,440],[0.26,587.33]].forEach(([dt,fr])=>{
+   [[0,293.66],[0.08,369.99],[0.16,440],[0.26,587.33],[0.40,739.99]].forEach(([dt,fr])=>{
     const os=c.createOscillator(),g=c.createGain();
     os.type='sawtooth';os.frequency.value=fr;
-    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;
-    g.gain.setValueAtTime(0.22,t+dt);g.gain.exponentialRampToValueAtTime(0.001,t+dt+0.65);
-    os.connect(f).connect(g).connect(this.master);os.start(t+dt);os.stop(t+dt+0.68);
+    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2600;
+    g.gain.setValueAtTime(0.24,t+dt);g.gain.exponentialRampToValueAtTime(0.001,t+dt+0.68);
+    os.connect(f).connect(g).connect(this.master);os.start(t+dt);os.stop(t+dt+0.7);
    });
   }catch(e){}
  }
@@ -2400,7 +2454,10 @@ function syncAudioUI(){
  $('#soundBtn').textContent=settings.sound?'🔊 Sonido sí':'🔇 Sonido no';
  const mt=settings.music?'🎵 Música sí':'🔇 Música no';
  const ct=settings.comm?'🎙️ Comentaristas sí':'🔇 Comentaristas no';
+ const nt=`⏭️ ${MUSIC.cur().name}`;
  $('#musicBtn').textContent=mt;$('#pMusicBtn').textContent=mt;
+ $('#nextTrackBtn').textContent=nt;$('#pNextTrackBtn').textContent=nt;
+ $('#nextTrackBtn').hidden=!settings.music;$('#pNextTrackBtn').hidden=!settings.music;
  $('#commBtn').textContent=ct;$('#pCommBtn').textContent=ct;
 }
 function setCamMode(cam,announce){
@@ -2864,6 +2921,7 @@ addEventListener('keydown',e=>{
  if(!$('#squad').hidden)return;
  if(e.code==='Escape'||e.code==='KeyP'){togglePause();e.preventDefault();return}
  if(e.code==='KeyC'&&!e.repeat){const i=(CAM_ORDER.indexOf(settings.cam)+1)%CAM_ORDER.length;setCamMode(CAM_ORDER[i],true);e.preventDefault();return}
+ if(e.code==='KeyM'&&!e.repeat){SFX.init();if(!settings.music){settings.music=true;saveSettings();MUSIC.setEnabled(true)}MUSIC.next(true);e.preventDefault();return}
  const ms=maps();let used=false;
  ms.forEach((m,h)=>{for(const k in m)if(m[k].includes(e.code)){used=true;if(e.repeat)continue;keys[h+k]=true;SFX.init();if('abxy'.includes(k))press(h,k,true)}});
  if(used)e.preventDefault();
@@ -3193,6 +3251,8 @@ function bind(){
  const togMusic=()=>{settings.music=!settings.music;saveSettings();SFX.init();MUSIC.setEnabled(settings.music);syncAudioUI()};
  const togComm=()=>{settings.comm=!settings.comm;COM.on=settings.comm;if(!COM.on)COM.stop();saveSettings();syncAudioUI()};
  $('#musicBtn').onclick=togMusic;$('#pMusicBtn').onclick=togMusic;
+ const nxtTrack=()=>{SFX.init();if(!settings.music){settings.music=true;saveSettings();MUSIC.setEnabled(true)}MUSIC.next(!!match)};
+ $('#nextTrackBtn').onclick=nxtTrack;$('#pNextTrackBtn').onclick=nxtTrack;
  $('#commBtn').onclick=togComm;$('#pCommBtn').onclick=togComm;
  $('#kitsBack').onclick=kitsBack;$('#kitsTac').onclick=openPreSquad;$('#kitsGo').onclick=kitsGo;
  $('#pauseBtn').onclick=togglePause;
