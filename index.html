@@ -365,6 +365,7 @@ body.touch #comm{top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));ma
     <label>Partido</label><div class="seg"><button data-mins="4">4 min</button><button data-mins="6">6 min</button><button data-mins="10">10 min</button></div>
     <label>Cámara FC</label><div class="seg"><button data-cam="tele">Tele</button><button data-cam="coop">Co-Op</button><button data-cam="dyn">Dinámica</button><button data-cam="bcast">TV</button></div>
     <label>Clima</label><div class="seg"><button data-wth="auto">Aleatorio</button><button data-wth="clear">☀️ Normal</button><button data-wth="rain">🌧️ Lluvia</button><button data-wth="snow">❄️ Nieve</button></div>
+    <label>Hora</label><div class="seg"><button data-tod="auto">Aleatorio</button><button data-tod="day">☀️ Día</button><button data-tod="night">🌙 Noche</button></div>
     <button class="chip" id="musicBtn">🎵 Música sí</button>
     <button class="chip" id="nextTrackBtn" title="Siguiente canción">⏭️ Canción</button>
     <button class="chip" id="commBtn">🎙️ Comentaristas sí</button>
@@ -397,7 +398,10 @@ body.touch #comm{top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));ma
  <div class="wrap">
   <div class="top"><button class="back" id="kitsBack" aria-label="Volver">←</button><h2>Elige la equipación</h2></div>
   <div class="kit-grid" id="kitGrid"></div>
-  <div class="pcam" style="margin:2px 0 12px"><label>🌦️ Clima del partido</label><div class="seg" id="kitWth"><button data-kw="clear">☀️ Normal</button><button data-kw="rain">🌧️ Lluvia</button><button data-kw="snow">❄️ Nieve</button></div></div>
+  <div class="paudio" style="gap:14px;margin:2px 0 12px">
+   <div class="pcam" style="margin:0"><label>🌦️ Clima</label><div class="seg" id="kitWth"><button data-kw="clear">☀️ Normal</button><button data-kw="rain">🌧️ Lluvia</button><button data-kw="snow">❄️ Nieve</button></div></div>
+   <div class="pcam" style="margin:0"><label>🕒 Hora</label><div class="seg" id="kitTod"><button data-kt="day">☀️ Día</button><button data-kt="night">🌙 Noche</button></div></div>
+  </div>
   <div class="kit-warn" id="kitWarn" hidden>⚠️ Las dos equipaciones son muy parecidas. Elige otra para distinguir bien a los jugadores.</div>
   <div class="kit-actions">
    <button class="bigbtn" id="kitsTac">📋 Alineación y táctica<small>Cambiar once, formación y presión</small></button>
@@ -608,7 +612,7 @@ constructor(o){
  this.ball={x:FL/2,y:GY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,lastTeam:0,shot:false,gkDone:false,target:null};
  this.phase='h1'; this.time=0; this.state='setpiece'; this.inputs=[null,null];
  this.offTeam=-1; this.offSet=new Set(); this.sp=null; this.pend=null; this.pk=null; this.result=null; this.after=null;
- this.goalScorer=null; this.vfx=[]; this.weather=o.weather||'clear';
+ this.goalScorer=null; this.vfx=[]; this.weather=o.weather||'clear'; this.tod=o.time||'night';
  this.ice=[];
  if(this.weather==='snow'&&Math.random()<0.6){
   const n=3+Math.floor(Math.random()*3);
@@ -1531,6 +1535,12 @@ const GRASS_W={
  rain:{g:[['#378F4A','#338846'],['#2D7E3F','#2A783C']],out:'#215E2E',sky0:'#050B22',sky1:'#122142'},
  snow:{g:[['#93BC9E','#8AB596'],['#81AC8D','#79A485']],out:'#688D73',sky0:'#0D1B3E',sky1:'#273F6E'}
 };
+const GRASS_DAY={
+ clear:{g:[['#55BF66','#50B861'],['#49AE59','#45A755']],out:'#3A964C',sky0:'#2D8CE0',sky1:'#96D6FF'},
+ rain:{g:[['#449D55','#3F9650'],['#398E4A','#358846']],out:'#2E773D',sky0:'#475E78',sky1:'#8299B0'},
+ snow:{g:[['#A4CCB0','#9AC4A7'],['#92BC9F','#8AB497']],out:'#7BA186',sky0:'#6BA3D6',sky1:'#CDE4F7'}
+};
+const themeFor=m=>((m&&m.tod==='day'?GRASS_DAY:GRASS_W)[(m&&m.weather)||'clear'])||GRASS_W.clear;
 
 function limbPoly(c,x1,y1,x2,y2,r1,r2,fill){
  const ang=Math.atan2(y2-y1,x2-x1);
@@ -1666,8 +1676,13 @@ draw(m,kits,dt,opts={}){
  this.t+=dt;const c=this.ctx,W=this.W,H=this.H;
  if(m.state==='pk'&&m.pk){this.drawPK(m,kits,dt);return}
  this.follow(m,dt,opts.snap);
- const WTH=GRASS_W[m.weather]||GRASS_W.clear;
+ const isDay=m.tod==='day',WTH=themeFor(m);
  const sky=c.createLinearGradient(0,0,0,H*0.6);sky.addColorStop(0,WTH.sky0);sky.addColorStop(1,WTH.sky1);c.fillStyle=sky;c.fillRect(0,0,W,H);
+ if(isDay&&m.weather==='clear'){
+  const sun=c.createRadialGradient(W*0.82,H*0.08,8,W*0.82,H*0.08,Math.min(W,H)*0.42);
+  sun.addColorStop(0,'rgba(255,250,210,.55)');sun.addColorStop(0.35,'rgba(255,245,195,.18)');sun.addColorStop(1,'rgba(255,245,195,0)');
+  c.fillStyle=sun;c.fillRect(0,0,W,H*0.6);
+ }
  // estadio alineado al ángulo de cámara FC (panorámica TV)
  const pL=this.P(this.camX-25,-5,0),pR=this.P(this.camX+25,-5,0);
  const tilt=Math.atan2(pR[1]-pL[1],pR[0]-pL[0]);
@@ -1676,17 +1691,20 @@ draw(m,kits,dt,opts={}){
  c.save();
  c.translate(W/2,yLowB);c.rotate(tilt);c.translate(-W/2,-yLowB);
  const pad=180;
- c.fillStyle='#0C1846';c.fillRect(-pad,yRoof,W+pad*2,yUp-yRoof+1);
- const lamps=this.f/(FW+54+this.D);for(let i=-24;i<44;i++){const x=W/2+(i*9-this.camX)*lamps;if(x<-pad||x>W+pad)continue;
-  const g=c.createRadialGradient(x,yRoof+3,1,x,yRoof+3,28);g.addColorStop(0,'rgba(255,250,225,.92)');g.addColorStop(1,'rgba(255,250,225,0)');c.fillStyle=g;c.fillRect(x-28,yRoof-25,56,56)}
+ c.fillStyle=isDay?'#293E70':'#0C1846';c.fillRect(-pad,yRoof,W+pad*2,yUp-yRoof+1);
+ if(!isDay||m.weather==='rain'){
+  const lamps=this.f/(FW+54+this.D),la=isDay?0.4:0.92;
+  for(let i=-24;i<44;i++){const x=W/2+(i*9-this.camX)*lamps;if(x<-pad||x>W+pad)continue;
+   const g=c.createRadialGradient(x,yRoof+3,1,x,yRoof+3,28);g.addColorStop(0,`rgba(255,250,225,${la})`);g.addColorStop(1,'rgba(255,250,225,0)');c.fillStyle=g;c.fillRect(x-28,yRoof-25,56,56)}
+ }
  const jump=m.state==='goal'?Math.abs(Math.sin(this.t*14))*(yLowB-yLowT)*0.025:0;
  this.band(this.crowd2,yUp,yUpB,-43,jump*0.6,pad);
- c.fillStyle='#0E1A4A';c.fillRect(-pad,yUpB,W+pad*2,yLowT-yUpB+1);
+ c.fillStyle=isDay?'#1D3264':'#0E1A4A';c.fillRect(-pad,yUpB,W+pad*2,yLowT-yUpB+1);
  const lh=yLowT-yUpB;if(lh>3){c.fillStyle='#FFC531';c.font=`${Math.max(6,lh*0.7)}px "Lilita One",sans-serif`;c.textBaseline='middle';c.textAlign='left';
   const txt='FUTMUNDO   ⚽   COPA DE NACIONES   ⚽   ',tw=c.measureText(txt).width||200,sm=this.f/(FW+32+this.D);let ox=((W/2-this.camX*sm-this.t*40)%tw+tw)%tw-tw-pad;
   for(let x=ox;x<W+pad;x+=tw)c.fillText(txt,x,(yUpB+yLowT)/2)}
  this.band(this.crowd,yLowT,yLowB,-18,jump,pad);
- const sh=c.createLinearGradient(0,yRoof,0,yLowB);sh.addColorStop(0,'rgba(8,18,58,.6)');sh.addColorStop(1,'rgba(8,18,58,.05)');c.fillStyle=sh;c.fillRect(-pad,yRoof,W+pad*2,yLowB-yRoof);
+ const sh=c.createLinearGradient(0,yRoof,0,yLowB);sh.addColorStop(0,isDay?'rgba(20,40,85,.22)':'rgba(8,18,58,.6)');sh.addColorStop(1,'rgba(8,18,58,.04)');c.fillStyle=sh;c.fillRect(-pad,yRoof,W+pad*2,yLowB-yRoof);
  c.restore();
  // césped exterior y gradas de fondo
  this.poly([[-70,-5],[FL+70,-5],[FL+70,FW+22],[-70,FW+22]],WTH.out);
@@ -1700,7 +1718,7 @@ draw(m,kits,dt,opts={}){
   c.save();c.translate(mx,my);c.rotate(Math.atan2(b2[1]-a[1],b2[0]-a[0]));
   c.fillStyle=i%2?'#4CC9F0':'#FFC531';c.font=`${Math.max(6,hh*0.62)}px "Lilita One",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(ads[i%4],0,0);c.restore();
  }
- for(const X of[-15,FL+15]){this.poly([[X,-6,0],[X,FW+24,0],[X,FW+24,15],[X,-6,15]],'#1A2C6C');
+ for(const X of[-15,FL+15]){this.poly([[X,-6,0],[X,FW+24,0],[X,FW+24,15],[X,-6,15]],isDay?'#294180':'#1A2C6C');
   c.strokeStyle='rgba(76,201,240,.12)';c.lineWidth=1;c.beginPath();for(let z=1;z<15;z+=1.2)this.line([X,-6,z],[X,FW+24,z]);c.stroke()}
  // césped con corte en cuadros
  for(let i=0;i<20;i++){const x0=i*FL/20,x1=x0+FL/20;if(this.P(x1,0,0)[0]<-40&&this.P(x1,FW,0)[0]<-40)continue;if(this.P(x0,0,0)[0]>W+40&&this.P(x0,FW,0)[0]>W+40)continue;
@@ -1754,10 +1772,11 @@ draw(m,kits,dt,opts={}){
  for(const t of m.teams)for(const p of t.players)if(p.active){const q=this.P(p.x,p.y,0);if(vis(q,80))ents.push({d:q[2],p,t,q})}
  const bq=this.P(b.x,b.y,0);ents.push({d:bq[2]+0.0001,ball:true,q:bq});
  ents.sort((u,v)=>u.d-v.d);
- // sombras de focos del estadio
+ // sombras (sol único de día o 4 focos de noche)
+ const shSrc=isDay?[[-1.25,0.65]]:LIGHTS;
  for(const e of ents){if(e.ball)continue;const q=e.q,p=e.p,s=q[2];
-  c.fillStyle='rgba(0,0,0,.10)';
-  for(const [lx,ly] of LIGHTS){const q2=this.P(p.x+lx*1.5,p.y+ly*1.5,0),dx=q2[0]-q[0],dy=q2[1]-q[1];c.save();c.translate(q[0]+dx/2,q[1]+dy/2);c.rotate(Math.atan2(dy,dx));c.beginPath();c.ellipse(0,0,Math.hypot(dx,dy)/2+0.16*s,0.18*s,0,0,7);c.fill();c.restore()}
+  c.fillStyle=isDay?'rgba(0,0,0,.20)':'rgba(0,0,0,.10)';
+  for(const [lx,ly] of shSrc){const q2=this.P(p.x+lx*1.5,p.y+ly*1.5,0),dx=q2[0]-q[0],dy=q2[1]-q[1];c.save();c.translate(q[0]+dx/2,q[1]+dy/2);c.rotate(Math.atan2(dy,dx));c.beginPath();c.ellipse(0,0,Math.hypot(dx,dy)/2+0.16*s,0.18*s,0,0,7);c.fill();c.restore()}
   c.fillStyle='rgba(0,0,0,.32)';c.beginPath();c.ellipse(q[0],q[1],0.44*s,0.16*s,0,0,7);c.fill()}
  {const s=bq[2],r=Math.max(2,0.24*s)*(1-Math.min(0.6,b.z/6));c.fillStyle='rgba(0,0,0,.34)';c.beginPath();c.ellipse(bq[0],bq[1],r*1.45,r*0.52,0,0,7);c.fill()}
  // partículas de césped / agua / nieve
@@ -1789,7 +1808,7 @@ draw(m,kits,dt,opts={}){
  // lluvia / nieve sobre la cámara
  this.drawWeather(m.weather,dt);
  // viñeta cinematográfica suave de retransmisión
- const vg=c.createRadialGradient(W/2,H*0.52,Math.min(W,H)*0.48,W/2,H*0.52,Math.max(W,H)*0.82);vg.addColorStop(0,'rgba(8,18,58,0)');vg.addColorStop(1,'rgba(8,18,58,.32)');c.fillStyle=vg;c.fillRect(0,0,W,H);
+ const vg=c.createRadialGradient(W/2,H*0.52,Math.min(W,H)*0.48,W/2,H*0.52,Math.max(W,H)*0.82);vg.addColorStop(0,'rgba(8,18,58,0)');vg.addColorStop(1,isDay?'rgba(8,18,58,.14)':'rgba(8,18,58,.32)');c.fillStyle=vg;c.fillRect(0,0,W,H);
 }
 goal(X,s){
  const c=this.ctx,xb=X+s*2,y1=GY-GW/2,y2=GY+GW/2;
@@ -2054,7 +2073,7 @@ player(p,kit,sx,sy,s,mark,m,nextMark=0){
  }
 }
 drawPK(m,kits,dt=0){
- const c=this.ctx,W=this.W,H=this.H,pk=m.pk,WTH=GRASS_W[m.weather]||GRASS_W.clear;
+ const c=this.ctx,W=this.W,H=this.H,pk=m.pk,WTH=themeFor(m);
  const sky=c.createLinearGradient(0,0,0,H*0.45);sky.addColorStop(0,WTH.sky0);sky.addColorStop(1,WTH.sky1);c.fillStyle=sky;c.fillRect(0,0,W,H);
  const gw=Math.min(W*0.62,H*1.3),gh=gw*GH/GW,gx=W/2,gb=H*0.58;
  const hz=gb-gh*0.35;
@@ -2424,8 +2443,9 @@ const COM={
    }
   }
  },
- onKickoff(a,b,w,hasIce){
+ onKickoff(a,b,w,hasIce,tod){
   this.idleT=9;
+  const dn=tod==='day'?'en una tarde espléndida de fútbol':'en una noche mágica bajo los focos';
   if(w==='rain'){
    this.say(this.pick([`¡Arranca el partido bajo la lluvia! El césped está rapidísimo para este ${a.name} contra ${b.name}.`,`¡Rueda el balón bajo el aguacero! Gran ambiente para vivir este ${a.name} frente a ${b.name}.`]),{who:0,prio:2,follow:'Con el campo mojado el balón corre muchísimo, Manolo. Ojo a los disparos rasos.'});
   }else if(w==='snow'&&hasIce){
@@ -2433,7 +2453,7 @@ const COM={
   }else if(w==='snow'){
    this.say(this.pick([`¡Arranca el partido bajo una intensa nevada! Balón naranja sobre el césped para este ${a.name} contra ${b.name}.`,`¡Comienza el choque sobre la nieve! Estampa invernal para este ${a.name} frente a ${b.name}.`]),{who:0,prio:2,follow:'Qué frío hace en la grada, Manolo. Habrá que cuidar mucho los controles sobre la nieve.'});
   }else{
-   this.say(this.pick([`¡Arranca el partido! ${a.name} frente a ${b.name}, ambiente de gala en el estadio.`,`¡Rueda el balón! Todo listo para vivir este ${a.name} contra ${b.name}.`]),{who:0,prio:2,follow:this.pick(['Partidazo el que tenemos hoy, Manolo. Veremos quién impone su ritmo.','Las gradas están a rebosar, esto promete ser un espectáculo.'])});
+   this.say(this.pick([`¡Arranca el partido ${dn}! ${a.name} frente a ${b.name}, ambiente de gala en el estadio.`,`¡Rueda el balón ${dn}! Todo listo para vivir este ${a.name} contra ${b.name}.`]),{who:0,prio:2,follow:this.pick(['Partidazo el que tenemos hoy, Manolo. Veremos quién impone su ritmo.','Las gradas están a rebosar, esto promete ser un espectáculo.'])});
   }
  },
  onGoal(t,g,own,m){
@@ -2466,9 +2486,10 @@ const COM={
 if(window.speechSynthesis){COM.loadVoices();speechSynthesis.onvoiceschanged=()=>COM.loadVoices()}
 
 // ---------- estado ----------
-const settings=Object.assign({diff:'normal',mins:6,sound:true,music:true,comm:true,cam:'tele',weather:'auto'},store.get('sc_settings',{}));
+const settings=Object.assign({diff:'normal',mins:6,sound:true,music:true,comm:true,cam:'tele',weather:'auto',time:'auto'},store.get('sc_settings',{}));
 if(!CAM_PRESETS[settings.cam])settings.cam='tele';
 if(!['auto','clear','rain','snow'].includes(settings.weather))settings.weather='auto';
+if(!['auto','day','night'].includes(settings.time))settings.time='auto';
 SFX.on=settings.sound;MUSIC.on=settings.music;COM.on=settings.comm;
 let mode=null,picks=[],match=null,kits=null,paused=false,cup=store.get('sc_cup',null),lastResult=null,viewRound=0;
 const cv=$('#cv'),R=new Renderer(cv),mini=$('#mini');
@@ -2485,8 +2506,15 @@ function rollWeather(){
  const r=Math.random();
  return r<0.50?'clear':r<0.78?'rain':'snow';
 }
+function rollTime(){
+ if(settings.time!=='auto')return settings.time;
+ return Math.random()<0.5?'day':'night';
+}
 function syncWeatherUI(){
  document.querySelectorAll('[data-wth]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wth===settings.weather));
+}
+function syncTimeUI(){
+ document.querySelectorAll('[data-tod]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tod===settings.time));
 }
 function syncCamUI(){
  document.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cam===settings.cam));
@@ -2537,7 +2565,7 @@ function makeKits(a,b){
 }
 function newAttract(){
  const ids=TEAMS.map(t=>t.id).sort(()=>Math.random()-0.5);const a=T(ids[0]),b=T(ids[1]);
- attract=new Match({teams:[a,b],humans:[],diff:'normal',halfSecs:600,knockout:false,weather:rollWeather()});attractKits=makeKits(a,b);
+ attract=new Match({teams:[a,b],humans:[],diff:'normal',halfSecs:600,knockout:false,weather:rollWeather(),time:rollTime()});attractKits=makeKits(a,b);
 }
 
 // ---------- pantallas ----------
@@ -2553,7 +2581,7 @@ function renderMenu(){
  if(cup&&!cup.done){const u=T(cup.user);$('#contBtn').innerHTML=`▶ Seguir ${cup.kind==='wc'?'el Mundial':'la copa'}<small>con ${u.flag} ${u.name}</small>`}
  document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.diff===settings.diff));
  document.querySelectorAll('[data-mins]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mins===settings.mins));
- syncCamUI();syncAudioUI();syncWeatherUI();
+ syncCamUI();syncAudioUI();syncWeatherUI();syncTimeUI();
  if(car){const c=CL(car.user);$('#carBtn').innerHTML=`💼 Carrera: ${c.badge} ${c.name}<small>Temporada ${car.season}, jornada ${Math.min(car.md+1,MDS)}. ¡Sigue!</small>`}else $('#carBtn').innerHTML='💼 Modo Carrera<small>Elige un club, ficha jugadores y gana ligas</small>';
  show('menu');
 }
@@ -2693,7 +2721,7 @@ function startMatch(a,b,ko=true){
  const o0=kitOptions(a),o1=kitOptions(b);
  const ok=k=>cdist(o0[0].s,k.s)>=130&&!(cdist(o0[0].s,k.s)<170&&cdist(o0[0].p,k.p)<90);
  let i1=o1.findIndex(ok);if(i1<0)i1=1;
- kitSel={teams:[a,b],opts:[o0,o1],idx:[0,i1],weather:rollWeather()};
+ kitSel={teams:[a,b],opts:[o0,o1],idx:[0,i1],weather:rollWeather(),time:rollTime()};
  renderKits();
 }
 function renderKits(){
@@ -2718,20 +2746,21 @@ function renderKits(){
   g.appendChild(card);
  });
  document.querySelectorAll('[data-kw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kw===kitSel.weather));
+ document.querySelectorAll('[data-kt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kt===kitSel.time));
  const k0=kitSel.opts[0][kitSel.idx[0]],k1=kitSel.opts[1][kitSel.idx[1]];
  $('#kitWarn').hidden=cdist(k0.s,k1.s)>=120;
  show('kits');
 }
 function openPreSquad(){
  const {a,b}=pending,humans=mode==='vs'?[0,1]:[0];
- sq={mode:'pre',teams:[a,b],kits:chosenKits(),weather:kitSel?kitSel.weather:rollWeather(),humans,cur:0,lus:[loadLU(a),mode==='vs'?loadLU(b):null],sel:null};
+ sq={mode:'pre',teams:[a,b],kits:chosenKits(),weather:kitSel?kitSel.weather:rollWeather(),time:kitSel?kitSel.time:rollTime(),humans,cur:0,lus:[loadLU(a),mode==='vs'?loadLU(b):null],sel:null};
  $('#sqMsg').className='';$('#sqMsg').textContent='Toca un jugador y luego otro para cambiarlos de sitio, o uno del banquillo para meterlo en el once.';
  renderSquad();
 }
 function kitsGo(){
  const {a,b,ko}=pending;
  const lus=[loadLU(a),mode==='vs'?loadLU(b):null];
- launchMatch(a,b,ko,lus,chosenKits(),kitSel?kitSel.weather:rollWeather());
+ launchMatch(a,b,ko,lus,chosenKits(),kitSel?kitSel.weather:rollWeather(),kitSel?kitSel.time:rollTime());
 }
 function kitsBack(){
  kitSel=null;if(isCup())renderBracket();else if(mode==='car')renderCareer();else{picks.pop();renderPick()}
@@ -2813,25 +2842,25 @@ function pickP(kind,num){
 function squadGo(){
  if(sq.mode==='live'){sq=null;paused=false;$('#pause').hidden=true;show(null);SFX.ambient(true);return}
  for(const h of sq.humans)saveLU(sq.teams[h],sq.lus[h]);
- const lus=[sq.lus[0],sq.lus[1]],ck=sq.kits,wth=sq.weather;sq=null;launchMatch(pending.a,pending.b,pending.ko,lus,ck,wth);
+ const lus=[sq.lus[0],sq.lus[1]],ck=sq.kits,wth=sq.weather,tod=sq.time;sq=null;launchMatch(pending.a,pending.b,pending.ko,lus,ck,wth,tod);
 }
 function squadBack(){
  if(sq.mode==='live'){sq=null;show(null);$('#pause').hidden=false;return}
  sq=null;if(kitSel)renderKits();else if(isCup())renderBracket();else if(mode==='car')renderCareer();else{picks.pop();renderPick()}
 }
-function launchMatch(a,b,ko,lineups,customKits,weather){
+function launchMatch(a,b,ko,lineups,customKits,weather,time){
  SFX.init();lastResult=null;
  kits=customKits||makeKits(a,b);
- const wth=weather||rollWeather();
+ const wth=weather||rollWeather(),tod=time||rollTime();
  const humans=mode==='vs'?[0,1]:[0];
- match=new Match({teams:[a,b],humans,diff:settings.diff,halfSecs:settings.mins*30,knockout:ko,lineups,ren:[getRen(a),getRen(b)],twoP:mode==='vs',weather:wth,onEvent:onEv});
+ match=new Match({teams:[a,b],humans,diff:settings.diff,halfSecs:settings.mins*30,knockout:ko,lineups,ren:[getRen(a),getRen(b)],twoP:mode==='vs',weather:wth,time:tod,onEvent:onEv});
  for(const h of[0,1]){Object.assign(HI[h],{mx:0,my:0,pass:false,passP:false,shoot:false,shootP:false,shootR:false,thruP:false,slideP:false,tOn:false,tx:0,ty:0});match.inputs[h]=humans.includes(h)?HI[h]:null}
  $('#f0').textContent=a.flag;$('#f1').textContent=b.flag;$('#a0').textContent=a.ab;$('#a1').textContent=b.ab;
  $('#sb0').style.setProperty('--k',kits[0].s);$('#sb1').style.setProperty('--k',kits[1].s);
  buildTouch(humans.length);paused=false;$('#pkUI').hidden=true;
  document.body.classList.toggle('vs',mode==='vs');$('#ticker').classList.remove('show');tickT=0;R.follow(match,0,true);show(null);SFX.ambient(true);
  banner(`${a.flag} ${a.name} contra ${b.name} ${b.flag}`,true);
- COM.onKickoff(a,b,wth,match.hasIce);
+ COM.onKickoff(a,b,wth,match.hasIce,tod);
 }
 let bannerT=0;
 const TICON={'Falta':'🛑','¡Fuera de juego!':'🚩','Córner':'⛳','Saque de banda':'🙌','Saque de puerta':'🧤','¡Parada!':'🧤','¡Paradón!':'🧤','¡Al palo!':'💥','¡Al larguero!':'💥','¡Penalti!':'🎯'};
@@ -3003,8 +3032,9 @@ function frame(now){
  if(match){
   $('#s0').textContent=match.teams[0].score;$('#s1').textContent=match.teams[1].score;
   const cs=match.clockSecs();$('#clock').textContent=match.phase==='pens'?'Pen.':`${String(Math.floor(cs/60)).padStart(2,'0')}:${String(Math.floor(cs%60)).padStart(2,'0')}`;
-  const wi=match.weather==='rain'?' 🌧️':match.weather==='snow'?(match.hasIce?' ❄️🧊':' ❄️'):'';
-  $('#ph').textContent={h1:'1ª parte',h2:'2ª parte',e1:'Prórroga',e2:'Prórroga',pens:'Penaltis'}[match.phase]+wi;
+  const di=match.tod==='day'?' ☀️':' 🌙';
+  const wi=match.weather==='rain'?'🌧️':match.weather==='snow'?(match.hasIce?'❄️🧊':'❄️'):'';
+  $('#ph').textContent={h1:'1ª parte',h2:'2ª parte',e1:'Prórroga',e2:'Prórroga',pens:'Penaltis'}[match.phase]+di+(wi?' '+wi:'');
   if(match.state!=='pk')R.mini(match,mini,kits);
   $('#mini').hidden=match.state==='pk';
   for(let hi=0;hi<2;hi++){
@@ -3287,7 +3317,9 @@ function bind(){
  document.querySelectorAll('[data-mins]').forEach(b=>b.onclick=()=>{settings.mins=+b.dataset.mins;saveSettings();renderMenu()});
  document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>setCamMode(b.dataset.cam,!!match));
  document.querySelectorAll('[data-wth]').forEach(b=>b.onclick=()=>{settings.weather=b.dataset.wth;saveSettings();syncWeatherUI();if(attract)attract.weather=rollWeather()});
+ document.querySelectorAll('[data-tod]').forEach(b=>b.onclick=()=>{settings.time=b.dataset.tod;saveSettings();syncTimeUI();if(attract)attract.tod=rollTime()});
  document.querySelectorAll('[data-kw]').forEach(b=>b.onclick=()=>{if(kitSel){kitSel.weather=b.dataset.kw;renderKits()}});
+ document.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{if(kitSel){kitSel.time=b.dataset.kt;renderKits()}});
  $('#soundBtn').onclick=()=>{settings.sound=!settings.sound;SFX.on=settings.sound;saveSettings();SFX.init();syncAudioUI()};
  const togMusic=()=>{settings.music=!settings.music;saveSettings();SFX.init();MUSIC.setEnabled(settings.music);syncAudioUI()};
  const togComm=()=>{settings.comm=!settings.comm;COM.on=settings.comm;if(!COM.on)COM.stop();saveSettings();syncAudioUI()};
