@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Futmundo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,9 +12,10 @@
  --disp:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;--body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:inherit}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--navy);color:var(--chalk);font-family:var(--body);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--navy);color:var(--chalk);font-family:var(--body);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body.ingame,body.ingame #hud,body.ingame #touch{touch-action:none}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
 #cv{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none}
@@ -1565,26 +1566,19 @@ follow(m,dt,snap){
  const pr=this.preset(),b=m.ball;
  this.updateF();
  let focusX=b.x,focusY=b.y;
- let tD=pr.D,tH=pr.H,tYaw;
+ const tD=pr.D,tH=pr.H;
  const isGoal=m.state==='goal'&&m.goalScorer;
  if(isGoal){
   focusX=m.goalScorer.x;focusY=m.goalScorer.y;
-  tD=Math.max(28,pr.D*0.56);tH=pr.H*0.62;
  }else{
   const own=b.owner;
   focusX=b.x+b.vx*pr.lead+(own?own.fx*4.2:0);
   focusY=b.y+b.vy*0.26+(own?own.fy*1.8:0);
   if(!own&&b.target&&b.target.rcv){focusX+=(b.target.rcv.x-focusX)*0.22;focusY+=(b.target.rcv.y-focusY)*0.18}
-  const boxProx=clamp((Math.abs(b.x-FL/2)-23)/25,0,1);
-  const bSpd=Math.hypot(b.vx,b.vy);
-  const fastOut=clamp((bSpd-14)/14,0,1)*5.5;
-  const spZoom=m.state==='setpiece'&&m.sp&&(m.sp.type==='corner'||m.sp.type==='free')?5.5:0;
-  tD=clamp(pr.D-pr.zoomBox*boxProx-spZoom+fastOut,38,96);
-  tH=clamp(pr.H-4.2*boxProx-spZoom*0.4+fastOut*0.35,24,62);
  }
  const hw=(this.W/2)*tD/this.f;
- const tx=isGoal?clamp(focusX,8,FL-8):(hw*2>FL+18?FL/2:clamp(focusX,hw-9,FL-hw+9));
- tYaw=-clamp((tx-FL/2)/(FL/2),-1,1)*(isGoal?pr.yaw*0.5:pr.yaw);
+ const tx=hw*2>FL+18?FL/2:clamp(focusX,hw-9,FL-hw+9);
+ const tYaw=-clamp((tx-FL/2)/(FL/2),-1,1)*pr.yaw;
  const eX=snap?1:1-Math.exp(-dt*(isGoal?3.8:3.2));
  const eZ=snap?1:1-Math.exp(-dt*2.4);
  const eY=snap?1:1-Math.exp(-dt*2.6);
@@ -3209,6 +3203,18 @@ function bind(){
  $('#portraitOk').onclick=()=>document.body.classList.add('portrait-ok');
  addEventListener('resize',()=>R.resize());
  document.addEventListener('visibilitychange',()=>{MUSIC.updateVol();if(document.hidden&&match&&!paused)togglePause()});
+ const noZoom=e=>{e.preventDefault()};
+ document.addEventListener('gesturestart',noZoom,{passive:false});
+ document.addEventListener('gesturechange',noZoom,{passive:false});
+ document.addEventListener('gestureend',noZoom,{passive:false});
+ let lastTap=0;
+ document.addEventListener('touchend',e=>{
+  if(!document.body.classList.contains('ingame'))return;
+  const now=Date.now();
+  if(now-lastTap<350)e.preventDefault();
+  lastTap=now;
+ },{passive:false});
+ addEventListener('wheel',e=>{if(e.ctrlKey&&document.body.classList.contains('ingame'))e.preventDefault()},{passive:false});
 }
 function helpKeys(){return `<p><b>Botones:</b> A tiro o robar, B pase, X pase al hueco, Y segada.</p><p><b>Teclado, un jugador:</b> WASD o flechas para correr. K o Espacio es A, L es B, J es X, I es Y. Pulsa <kbd>C</kbd> para cambiar la cámara FC.</p><p><b>Teclado, dos jugadores:</b> J1 usa WASD con G (A), H (B), F (X) y T (Y). J2 usa flechas con K (A), L (B), J (X) e I (Y).</p><p><b>Mando:</b> stick o cruceta para correr, Start para pausar.</p>`}
 newAttract();bind();R.resize();renderMenu();initSplash();requestAnimationFrame(frame);
